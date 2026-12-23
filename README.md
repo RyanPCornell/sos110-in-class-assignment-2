@@ -16,10 +16,6 @@ A five-slide web deck for the in-class hand-off of In-class Assignment 2.
    run with and without human impacts, Save / Open (a `.cycle.json` file), an
    autosave in the browser, and **Save as PDF** in the assignment's three sections.
 
-The builder also runs on its own at
-https://ryanpcornell.github.io/sos110-in-class-assignment-practice/ (same browser
-autosave, so work started on one opens on the other).
-
 Everything is self-contained: no build step, no dependencies, no media folder.
 The only external requests are Google Fonts.
 
