@@ -1,6 +1,6 @@
-# SOS 110 · In-Class Review Assignment 2: Mapping a Biogeochemical Cycle
+# SOS 110 · In-class Assignment 2: Mapping a Biogeochemical Cycle
 
-A five-slide web deck for the in-class hand-off of In-Class Review Assignment 2.
+A five-slide web deck for the in-class hand-off of In-class Assignment 2.
 
 **Live:** https://ryanpcornell.github.io/sos110-review-assignment-2/
 
