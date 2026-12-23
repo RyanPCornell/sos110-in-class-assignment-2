@@ -22,7 +22,7 @@ The only external requests are Google Fonts.
 ## Running it in class
 Open the live link. Press <kbd>→</kbd> / <kbd>space</kbd> or click to advance;
 <kbd>M</kbd> or the ☰ button opens the slide menu. Add `?host` to the URL for the
-instructor copy, which gets the **Attendance** button on slide 2.
+instructor copy, which shows the in-class code.
 
 ## Built from
 `_deck-builder/review2_assignment.py` + `_deck-builder/review2_cycle_builder.py`
