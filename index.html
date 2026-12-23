@@ -656,14 +656,15 @@ body.r2-host .ag-root{padding-top:2.9rem;}
   <div class="footer"></div>
 <script>(function(){
   if(!new URLSearchParams(location.search).has('host') || document.querySelector('.r2-code')) return;
-  function r2Code(d){
+  /* the shared daily in-class code: identical to inclass_code.icCode and the decks' attendance code (2026-12-23) */
+    function r2Code(d){
       var W=['SAGUARO','MESQUITE','OCOTILLO','CHOLLA','PALOVERDE','CREOSOTE','JAVELINA','ROADRUNNER',
-             'GILA','HAWK','COYOTE','QUAIL','MONSOON','ARROYO','CANYON','MESA','BUTTE','CALICHE','TORTOISE',
-             'BOBCAT','CACTUS','YUCCA','AGAVE','IRONWOOD','SYCAMORE','COTTONWOOD','WILLOW','HERON','FALCON',
-             'OWL','WREN','LIZARD','TOAD','BEETLE','MOTH','SPRING','RIVER','DELTA','DUNE','BASIN','RIDGE',
-             'CLOUD','THUNDER','RAIN','DUST','SUNSET','DAWN','EMBER','CEDAR','JUNIPER','PINYON','ASPEN',
-             'MARIGOLD','POPPY','LUPINE','SAGE','FERN','MOSS','LICHEN','CORAL','OTTER','BISON','ELK','LARK'];
-      var key=d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate(), s='sos110|review2|'+key+'|cholla', h=2166136261;
+        'GILA','HAWK','COYOTE','QUAIL','MONSOON','ARROYO','CANYON','MESA','BUTTE','TORTOISE','BOBCAT',
+        'CACTUS','YUCCA','AGAVE','IRONWOOD','SYCAMORE','COTTONWOOD','WILLOW','HERON','FALCON','OWL',
+        'WREN','LIZARD','BEETLE','SPRING','RIVER','DELTA','DUNE','BASIN','RIDGE','CLOUD','THUNDER',
+        'RAIN','SUNSET','DAWN','EMBER','CEDAR','JUNIPER','PINYON','ASPEN','POPPY','LUPINE','SAGE',
+        'FERN','MOSS','LICHEN','CORAL','OTTER','BISON','ELK','LARK'];
+      var key=d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate(), s='sos110|attend|'+key+'|ocotillo', h=2166136261;
       for(var i=0;i<s.length;i++){ h^=s.charCodeAt(i); h=Math.imul(h,16777619); }
       h=h>>>0; return W[h%W.length]+'-'+(10+Math.floor(h/W.length)%90); }
     function r2Norm(c){ return String(c||'').toUpperCase().replace(/[^A-Z0-9]/g,''); }
@@ -973,14 +974,15 @@ body.r2-host .ag-root{padding-top:2.9rem;}
     var wrap=root.querySelector('[data-cb]'), svg=wrap.querySelector('[data-svg]');
     var G=svg.querySelector('[data-g]'), RUB=svg.querySelector('[data-rub]'), cvwrap=wrap.querySelector('[data-cvwrap]');
     var STORE='sos110-review2-cycle:v1';
+    /* the shared daily in-class code: identical to inclass_code.icCode and the decks' attendance code (2026-12-23) */
     function r2Code(d){
       var W=['SAGUARO','MESQUITE','OCOTILLO','CHOLLA','PALOVERDE','CREOSOTE','JAVELINA','ROADRUNNER',
-             'GILA','HAWK','COYOTE','QUAIL','MONSOON','ARROYO','CANYON','MESA','BUTTE','CALICHE','TORTOISE',
-             'BOBCAT','CACTUS','YUCCA','AGAVE','IRONWOOD','SYCAMORE','COTTONWOOD','WILLOW','HERON','FALCON',
-             'OWL','WREN','LIZARD','TOAD','BEETLE','MOTH','SPRING','RIVER','DELTA','DUNE','BASIN','RIDGE',
-             'CLOUD','THUNDER','RAIN','DUST','SUNSET','DAWN','EMBER','CEDAR','JUNIPER','PINYON','ASPEN',
-             'MARIGOLD','POPPY','LUPINE','SAGE','FERN','MOSS','LICHEN','CORAL','OTTER','BISON','ELK','LARK'];
-      var key=d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate(), s='sos110|review2|'+key+'|cholla', h=2166136261;
+        'GILA','HAWK','COYOTE','QUAIL','MONSOON','ARROYO','CANYON','MESA','BUTTE','TORTOISE','BOBCAT',
+        'CACTUS','YUCCA','AGAVE','IRONWOOD','SYCAMORE','COTTONWOOD','WILLOW','HERON','FALCON','OWL',
+        'WREN','LIZARD','BEETLE','SPRING','RIVER','DELTA','DUNE','BASIN','RIDGE','CLOUD','THUNDER',
+        'RAIN','SUNSET','DAWN','EMBER','CEDAR','JUNIPER','PINYON','ASPEN','POPPY','LUPINE','SAGE',
+        'FERN','MOSS','LICHEN','CORAL','OTTER','BISON','ELK','LARK'];
+      var key=d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate(), s='sos110|attend|'+key+'|ocotillo', h=2166136261;
       for(var i=0;i<s.length;i++){ h^=s.charCodeAt(i); h=Math.imul(h,16777619); }
       h=h>>>0; return W[h%W.length]+'-'+(10+Math.floor(h/W.length)%90); }
     function r2Norm(c){ return String(c||'').toUpperCase().replace(/[^A-Z0-9]/g,''); }
