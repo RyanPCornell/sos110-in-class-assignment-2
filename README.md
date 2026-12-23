@@ -2,7 +2,7 @@
 
 A five-slide web deck for the in-class hand-off of In-class Assignment 2.
 
-**Live:** https://ryanpcornell.github.io/sos110-review-assignment-2/
+**Live:** https://ryanpcornell.github.io/sos110-in-class-assignment-2/
 
 1. **Title**
 2. **Announcements**: upcoming assignments, plus a live attendance roll call the
@@ -17,7 +17,7 @@ A five-slide web deck for the in-class hand-off of In-class Assignment 2.
    autosave in the browser, and **Save as PDF** in the assignment's three sections.
 
 The builder also runs on its own at
-https://ryanpcornell.github.io/sos110-cycle-systems-builder/ (same browser
+https://ryanpcornell.github.io/sos110-in-class-assignment-practice/ (same browser
 autosave, so work started on one opens on the other).
 
 Everything is self-contained: no build step, no dependencies, no media folder.
