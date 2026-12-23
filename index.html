@@ -462,6 +462,8 @@ body.r2-host .ag-root{padding-top:2.9rem;}
   border:1px solid var(--line); border-radius:7px; padding:.24rem .4rem; min-width:0;}
 .cb-f select:focus,.cb-f input:focus{outline:none; border-color:var(--accent); background:#fff;}
 .cb-f.wide{flex:1 1 11rem;} .cb-f.wide input{font-family:'Merriweather',serif; font-weight:700; color:var(--forest);}
+.cb-f input.cb-locked{background:#f1efe8; color:#6b6658; cursor:not-allowed;}
+.cb-f select:disabled{opacity:.7; cursor:not-allowed;}
 .cb-f.code{flex:0 1 9.5rem;}
 .cb-f.code input{font-family:'Inter',sans-serif; font-weight:800; letter-spacing:.05em; text-transform:uppercase;}
 .cb-f.code input::placeholder{text-transform:none; letter-spacing:0; font-weight:500;}
@@ -1245,6 +1247,11 @@ body.r2-host .ag-root{padding-top:2.9rem;}
         var t=new Date(); savedEl.textContent='Saved in this browser at '+t.toLocaleTimeString([], {hour:'numeric', minute:'2-digit'})+'.';
         savedEl.classList.remove('warn'); }
       catch(e){ savedEl.textContent='This browser is not keeping your work. Use Save to download it.'; savedEl.classList.add('warn'); } }, 450); }
+    /* closing or reloading the tab inside the save delay used to lose the last change */
+    function flushSave(){ if(bandT){ clearTimeout(bandT); bandT=null; commit(); }
+      if(saveT){ clearTimeout(saveT); saveT=null; try{ localStorage.setItem(STORE, snap()); }catch(e){} } }
+    window.addEventListener('pagehide',flushSave);
+    document.addEventListener('visibilitychange',function(){ if(document.visibilityState==='hidden') flushSave(); });
 
     var toastEl=$('[data-toast]'), toastT=null;
     function toast(h,ms){ toastEl.innerHTML=h; toastEl.classList.add('on'); clearTimeout(toastT); toastT=setTimeout(function(){ toastEl.classList.remove('on'); }, ms||2800); }
@@ -1482,7 +1489,9 @@ body.r2-host .ag-root{padding-top:2.9rem;}
     function syncBand(){
       bCycle.value=doc.cycle||''; bEco.value=doc.eco||''; bOther.value=doc.ecoOther||''; bCode.value=doc.code||''; codeStatus();
       $('[data-ecoother-wrap]').hidden= doc.eco!=='other';
-      bTitle.value= doc.titleAuto? autoTitle() : doc.title; }
+      bTitle.value= doc.titleAuto? autoTitle() : doc.title;
+      bTitle.readOnly=!!doc.ex; bTitle.classList.toggle('cb-locked',!!doc.ex); bCycle.disabled=bEco.disabled=!!doc.ex; }
+    bTitle.addEventListener('focus',function(){ if(bTitle.readOnly) toast('This is the worked example. <b>Clear</b> puts it away so you can write your own.',3600); });
     var bandT=null; function bandCommit(){ clearTimeout(bandT); bandT=setTimeout(commit,600); }
     bCycle.addEventListener('change',function(){ disarm(); doc.cycle=bCycle.value; if(doc.titleAuto) bTitle.value=autoTitle(); renderPalette(); renderPanel(); commit();
       if(doc.cycle==='sulfur') toast('Sulfur is here for the worked example. For the assignment, pick one of the other five.',3800); });
@@ -1529,7 +1538,7 @@ body.r2-host .ag-root{padding-top:2.9rem;}
         {ok: fl.length>=3 && flOk===fl.length, t:'Processes shown as directional flows', d: fl.length? flOk+' of '+fl.length+' piped and named'+(fl.length<3? ', add at least 3' : '') : 'none yet'},
         {ok: huLinked.length>=2 && huExpl.length>=2, t:'Two or more human impacts, illustrated and explained', d: hu.length? huLinked.length+' on the diagram, '+huExpl.length+' explained' : 'none yet'},
         {ok: ctxOk, t:'Grounded in a named ecosystem', d: c? (c.ok? c.n : 'sulfur is the example only')+(ecoName()? ' · '+ecoName() : ', choose an ecosystem') : 'choose a cycle'},
-        {ok: String(doc.summary||'').trim().length>=60, t:'Summary written', d: String(doc.summary||'').trim().length>=60? 'synthesis statement written' : 'open ✎ Summary'},
+        {ok: String(doc.summary||'').trim().length>=60, t:'Summary written', d: String(doc.summary||'').trim().length>=60? 'synthesis statement written' : String(doc.summary||'').trim()? 'started: a sentence or two more' : 'open ✎ Summary'},
         {ok: !!titleText() && !!codeMatch(), t:'Title and in-class code', d: !titleText()? 'no title yet' : !String(doc.code||'').trim()? 'enter the code from the screen' : codeMatch()? 'code matches '+r2DayLabel(codeMatch()) : 'code not recognized'}
       ];
       return {st:st, fl:fl, hu:hu, vr:vr, checks:checks, loops:findLoops()}; }
@@ -1664,7 +1673,7 @@ body.r2-host .ag-root{padding-top:2.9rem;}
       var o=blank(), K={stock:1,flow:1,var:1,human:1}, ids={};
       ['cycle','eco','ecoOther','title','names','code','summary'].forEach(function(k){ if(typeof d[k]==='string') o[k]=d[k].slice(0, k==='summary'? 4000 : 160); });
       if(!CYC[o.cycle]) o.cycle=''; if(!ECO[o.eco]) o.eco='';
-      o.titleAuto= d.titleAuto!==false; o.zoom=clamp(+d.zoom||0,0,ZW.length-1);
+      o.titleAuto= d.titleAuto!==false; o.zoom=clamp(+d.zoom||0,0,ZW.length-1); if(d.ex===true) o.ex=true;
       d.nodes.forEach(function(n){ if(!n || !K[n.k] || typeof n.id!=='string' || ids[n.id]) return; var x=+n.x, y=+n.y; if(!isFinite(x)||!isFinite(y)) return;
         var m={id:n.id.slice(0,20), k:n.k, label:String(n.label==null?'':n.label).slice(0,60), ic: ICON[n.ic]? n.ic : (n.k==='human'?'human':'custom'), x:clamp(x,20,1580), y:clamp(y,20,1000)};
         if(n.k==='stock') m.sz= SZ[n.sz]? n.sz : 'm'; if(n.k==='flow'){ m.sp= SP[n.sp]? n.sp : 'm'; m.hum= n.hum? 1 : 0; }
@@ -1680,14 +1689,19 @@ body.r2-host .ag-root{padding-top:2.9rem;}
       rd.onload=function(){ var d=null; try{ d=clean(JSON.parse(rd.result)); }catch(e){}
         if(!d){ toast('That file is not a saved diagram from this builder.',3600); return; }
         var go=function(){ load(d); toast('Opened <b>'+esc(f.name)+'</b>.'); };
-        if(doc.nodes.length) confirmBox('Open <b>'+esc(f.name)+'</b>? It replaces what is on the canvas now. You can Undo afterwards.','Open it',go); else go(); };
+        if(hasWork(doc)) confirmBox('Open <b>'+esc(f.name)+'</b>? It replaces what is on the canvas now. You can Undo afterwards.','Open it',go); else go(); };
       rd.readAsText(f); });
-    $('[data-clear]').addEventListener('click',function(){ closeInsp(); if(!doc.nodes.length){ toast('The canvas is already empty.'); return; }
+    $('[data-clear]').addEventListener('click',function(){ closeInsp();
+      if(doc.ex){ confirmBox('Put the example away? Your own work comes back.','Put it away',function(){
+          var m=null; try{ m=clean(JSON.parse(localStorage.getItem(MINE)||'null')); }catch(e){}
+          if(!m){ m=blank(); m.code=doc.code||''; } localStorage.removeItem(MINE); load(m);
+          toast(hasWork(m)? 'Your own work is back.' : 'The example is put away. The canvas is yours.'); }); return; }
+      if(!doc.nodes.length){ toast('The canvas is already empty.'); return; }
       confirmBox('Clear the diagram? Every piece and arrow goes. Your title, code and synthesis statement stay, and Undo brings it all back.','Clear it',
         function(){ doc.nodes=[]; doc.links=[]; sel=null; pend=null; render(); commit(); }); });
 
     var EXAMPLES={ sulfur:function(){
-      var d=blank(); d.cycle='sulfur'; d.eco='temperate'; d.titleAuto=false; d.title='Example: The Sulfur Cycle in a Temperate Forest';
+      var d=blank(); d.ex=true; d.cycle='sulfur'; d.eco='temperate'; d.titleAuto=false; d.title='Example: The Sulfur Cycle in a Temperate Forest';
       d.summary='In a temperate forest, most sulfur arrives from the sky. Coal burning upwind loads the atmosphere with sulfur dioxide, which returns as acid rain and builds up in the soil faster than trees can take it up. The surplus acidifies the soil and leaches into streams. Scrubbers required under the 1990 Clean Air Act Amendments have cut that deposition sharply, so part of the human impact is now offset by a human solution.';
       function N(id,k,label,ic,x,y,o){ var n={id:id,k:k,label:label,ic:ic,x:x,y:y}; if(k==='stock') n.sz='m'; if(k==='flow') n.sp='m'; if(o) for(var q in o) n[q]=o[q]; d.nodes.push(n); }
       N('n1','stock','Atmosphere (SO₂ & sulfate)','air',560,92,{sz:'s'});
@@ -1712,9 +1726,14 @@ body.r2-host .ag-root{padding-top:2.9rem;}
       P('n5','n12'); P('n12','n4'); P('n4','n13'); P('n13','n6'); P('n6','n14');
       A('n15','n8','p'); A('n16','n8','n'); A('n4','n13','p'); A('n9','n17','p'); A('n17','n3','n');
       d.seq=18; return d; } };
+    /* the student's own work, kept aside while an example is up (Undo does not survive a reload) */
+    var MINE=STORE+':mine';
+    function hasWork(d){ return !d.ex && !!(d.nodes.length || String(d.summary||'').trim() || d.cycle || d.eco || (!d.titleAuto && String(d.title||'').trim())); }
     $('[data-example]').addEventListener('change',function(e){ var k=e.target.value; e.target.value=''; if(!EXAMPLES[k]) return; closeInsp();
-      var go=function(){ load(EXAMPLES[k]()); toast('The worked example is loaded. Undo brings your own work back.',3600); };
-      if(doc.nodes.length) confirmBox('Load the worked example? It replaces what is on the canvas now. You can Undo afterwards.','Load it',go); else go(); });
+      var go=function(){ if(hasWork(doc)){ try{ localStorage.setItem(MINE, snap()); }catch(er){} }
+        var d=EXAMPLES[k](); d.code=doc.code||''; load(d);
+        toast('The worked example is loaded. <b>Clear</b> puts it away and brings your own work back.',4200); };
+      if(hasWork(doc)) confirmBox('Load the worked example? It replaces your diagram for now. Your work is kept in this browser, and <b>Clear</b> brings it back.','Load it',go); else go(); });
 
     /* ═══════ Save as PDF: the sheet's three sections, Title / Diagram / Summary ═══════ */
     function pesc(t){ return esc(t).replace(/\n/g,'<br>'); }
@@ -1750,7 +1769,7 @@ body.r2-host .ag-root{padding-top:2.9rem;}
     function exportPDF(){
       closeInsp();
       var title=titleText()||'Untitled cycle', c=cyc(), when=new Date().toLocaleDateString(undefined,{year:'numeric',month:'long',day:'numeric'});
-      var vb=cropBox(), hu=doc.nodes.filter(isHuman), cm=codeMatch(), cd=String(doc.code||'').trim();
+      var vb=cropBox(), hu=doc.nodes.filter(isHuman), cm=codeMatch(), cd= cm? r2Code(cm) : String(doc.code||'').trim();
       var codeBox= cd? '<div class="code'+(cm?'':' no')+'"><div class="k">In-class code</div><b>'+esc(cd)+'</b><i>'+(cm? 'matches class on '+esc(r2DayLabel(cm)) : 'not an in-class code')+'</i></div>'
                      : '<div class="code no"><div class="k">In-class code</div><b>&mdash;</b><i>none entered</i></div>';
       var meta=[]; if(c) meta.push('<b>Cycle</b> '+esc(c.n)); if(ecoName()) meta.push('<b>Ecosystem</b> '+esc(ecoName()));
@@ -1778,7 +1797,7 @@ body.r2-host .ag-root{padding-top:2.9rem;}
 
     /* ═══════ start: pick up where this browser left off ═══════ */
     var restored=false;
-    try{ var raw=localStorage.getItem(STORE); if(raw){ var d0=clean(JSON.parse(raw)); if(d0 && (d0.nodes.length || d0.cycle || d0.summary)){ doc=d0; restored=true; } } }catch(e){}
+    try{ var raw=localStorage.getItem(STORE); if(raw){ var d0=clean(JSON.parse(raw)); if(d0 && (d0.nodes.length || d0.cycle || d0.eco || d0.summary || d0.code || d0.ex || (!d0.titleAuto && d0.title))){ doc=d0; restored=true; } } }catch(e){}
     syncBand(); renderPalette(); render(); hist=[snap()]; undoBtn.disabled=true;
     if(restored){ savedEl.textContent='Picked up where you left off in this browser.';
       var shown=false, showIt=function(){ if(shown) return; shown=true; toast('Welcome back. Your diagram was saved in this browser.',3200); };
